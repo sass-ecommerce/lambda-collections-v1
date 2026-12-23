@@ -1,0 +1,57 @@
+# Una entrada por función HTTP de src/functions/ (serverless-offline, solo local).
+# stream-collections y event-product-deleted no se ejecutan en local.
+createCollection:
+  handler: src/functions/create-collection/index.handler
+  events:
+    - httpApi:
+        path: /collections
+        method: post
+
+listCollections:
+  handler: src/functions/list-collections/index.handler
+  events:
+    - httpApi:
+        path: /collections
+        method: get
+
+deleteCollections:
+  handler: src/functions/delete-collections/index.handler
+  events:
+    - httpApi:
+        path: /collections
+        method: delete
+
+getCollection:
+  handler: src/functions/get-collection/index.handler
+  events:
+    - httpApi:
+        path: /collections/{id}
+        method: get
+
+updateCollection:
+  handler: src/functions/update-collection/index.handler
+  events:
+    - httpApi:
+        path: /collections/{id}
+        method: patch
+
+listCollectionProducts:
+  handler: src/functions/list-collection-products/index.handler
+  events:
+    - httpApi:
+        path: /collections/{id}/products
+        method: get
+
+addCollectionProducts:
+  handler: src/functions/add-collection-products/index.handler
+  events:
+    - httpApi:
+        path: /collections/{id}/products
+        method: post
+
+removeCollectionProducts:
+  handler: src/functions/remove-collection-products/index.handler
+  events:
+    - httpApi:
+        path: /collections/{id}/products
+        method: delete

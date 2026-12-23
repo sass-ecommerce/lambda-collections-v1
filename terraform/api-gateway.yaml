@@ -1,0 +1,314 @@
+openapi: "3.0.1"
+info:
+  title: "${api_name}"
+  version: "1.0"
+  description: >-
+    Colecciones de la tienda del usuario autenticado (app de vendedores). Mismo
+    contrato que /api/collections del backend Nest. La tienda pública lee de
+    ctv-api-collections-public-<env>. El token
+    lo valida la Lambda authorizer compartida (lambda-authorizer-v1); el body y
+    las reglas, cada Lambda (formato { code, message, errors } del backend).
+
+x-amazon-apigateway-gateway-responses:
+  UNAUTHORIZED:
+    statusCode: 401
+    responseTemplates:
+      application/json: '{"code": 401, "message": "Invalid or expired token", "errors": null}'
+  ACCESS_DENIED:
+    statusCode: 403
+    responseTemplates:
+      application/json: '{"code": 403, "message": "Forbidden", "errors": null}'
+  MISSING_AUTHENTICATION_TOKEN:
+    # En REST APIs, una ruta inexistente responde 403 "Missing Authentication Token".
+    statusCode: 404
+    responseTemplates:
+      application/json: '{"code": 404, "message": "Resource not found", "errors": null}'
+  RESOURCE_NOT_FOUND:
+    statusCode: 404
+    responseTemplates:
+      application/json: '{"code": 404, "message": "Resource not found", "errors": null}'
+  THROTTLED:
+    statusCode: 429
+    responseTemplates:
+      application/json: '{"code": 429, "message": "Too many requests", "errors": null}'
+  DEFAULT_5XX:
+    responseTemplates:
+      application/json: '{"code": 500, "message": "Internal server error", "errors": null}'
+
+paths:
+  /collections:
+    post:
+      summary: Crea una colección vacía
+      security:
+        - LambdaAuthorizer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCollection"
+      responses:
+        "201":
+          description: OK
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        # Las integraciones Lambda proxy siempre invocan con POST.
+        httpMethod: POST
+        uri: "${uris["create-collection"]}"
+        passthroughBehavior: when_no_match
+    get:
+      summary: Colecciones de la tienda con conteo y fotos de portada
+      security:
+        - LambdaAuthorizer: []
+      responses:
+        "200":
+          description: OK
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        # Las integraciones Lambda proxy siempre invocan con POST.
+        httpMethod: POST
+        uri: "${uris["list-collections"]}"
+        passthroughBehavior: when_no_match
+    delete:
+      summary: Borrado lógico de varias colecciones
+      security:
+        - LambdaAuthorizer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteCollections"
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        # Las integraciones Lambda proxy siempre invocan con POST.
+        httpMethod: POST
+        uri: "${uris["delete-collections"]}"
+        passthroughBehavior: when_no_match
+  /collections/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: La colección con conteo y fotos de portada
+      security:
+        - LambdaAuthorizer: []
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        # Las integraciones Lambda proxy siempre invocan con POST.
+        httpMethod: POST
+        uri: "${uris["get-collection"]}"
+        passthroughBehavior: when_no_match
+    patch:
+      summary: Cambia el nombre y/o la portada
+      security:
+        - LambdaAuthorizer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCollection"
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        # Las integraciones Lambda proxy siempre invocan con POST.
+        httpMethod: POST
+        uri: "${uris["update-collection"]}"
+        passthroughBehavior: when_no_match
+  /collections/{id}/products:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Productos de la colección, paginados
+      security:
+        - LambdaAuthorizer: []
+      parameters:
+        - { name: page, in: query, required: false, schema: { type: integer, minimum: 1 } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        # Las integraciones Lambda proxy siempre invocan con POST.
+        httpMethod: POST
+        uri: "${uris["list-collection-products"]}"
+        passthroughBehavior: when_no_match
+    post:
+      summary: Agrega productos a la colección
+      security:
+        - LambdaAuthorizer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductIds"
+      responses:
+        "201":
+          description: OK
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        # Las integraciones Lambda proxy siempre invocan con POST.
+        httpMethod: POST
+        uri: "${uris["add-collection-products"]}"
+        passthroughBehavior: when_no_match
+    delete:
+      summary: Quita productos de la colección
+      security:
+        - LambdaAuthorizer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductIds"
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        # Las integraciones Lambda proxy siempre invocan con POST.
+        httpMethod: POST
+        uri: "${uris["remove-collection-products"]}"
+        passthroughBehavior: when_no_match
+
+components:
+  securitySchemes:
+    LambdaAuthorizer:
+      type: apiKey
+      name: Authorization
+      in: header
+      x-amazon-apigateway-authtype: custom
+      x-amazon-apigateway-authorizer:
+        type: token
+        authorizerUri: "${authorizer_invoke_uri}"
+        identitySource: method.request.header.Authorization
+        authorizerResultTtlInSeconds: 300
+
+  responses:
+    Error:
+      description: Error con código de negocio
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    CreateCollection:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 255 }
+    UpdateCollection:
+      type: object
+      properties:
+        name: { type: string, maxLength: 255 }
+        coverImageKey:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: >-
+            Key subida a <tenantId>/collections/<id>/ (lambda-storage-v1); null
+            quita la portada.
+    DeleteCollections:
+      type: object
+      required: [ids]
+      properties:
+        ids: { type: array, minItems: 1, items: { type: string, format: uuid } }
+    ProductIds:
+      type: object
+      required: [productIds]
+      properties:
+        productIds: { type: array, minItems: 1, items: { type: string, format: uuid } }
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+          description: Código de negocio (60, 62, 63, 64, 65) o status HTTP
+        message:
+          type: string
+        errors:
+          type: array
+          nullable: true
+          items:
+            type: string
