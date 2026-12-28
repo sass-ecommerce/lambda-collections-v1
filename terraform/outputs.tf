@@ -16,5 +16,7 @@ output "lambda_names" {
     module.remove_collection_products.lambda_name,
     module.stream_collections.lambda_name,
     module.event_product_deleted.lambda_name,
+    module.list_store_collections.lambda_name,
+    module.get_store_collection.lambda_name,
   ]
 }
