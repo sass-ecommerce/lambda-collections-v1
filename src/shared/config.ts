@@ -20,6 +20,10 @@ export const config = {
   get collectionsTable(): string {
     return requireEnv('DYNAMODB_TABLE_COLLECTIONS_WRITE');
   },
+  /** ctv-tbl-collections-read-<env> (la llena lambda-event-rule-v1; solo lectura, para /store). */
+  get collectionsReadTable(): string {
+    return requireEnv('DYNAMODB_TABLE_COLLECTIONS_READ');
+  },
   /** ctv-tbl-products-write-<env> (de lambda-products-v1; solo lectura). */
   get productsTable(): string {
     return requireEnv('DYNAMODB_TABLE_PRODUCTS_WRITE');

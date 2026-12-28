@@ -111,3 +111,23 @@ module "event_product_deleted" {
   aws_region = var.aws_region
   tags       = local.tags
 }
+
+module "list_store_collections" {
+  source = "./list-store-collections"
+
+  project    = local.project
+  role_arn   = data.aws_ssm_parameter.lambda_role_arn.value
+  stage      = local.stage
+  aws_region = var.aws_region
+  tags       = local.tags
+}
+
+module "get_store_collection" {
+  source = "./get-store-collection"
+
+  project    = local.project
+  role_arn   = data.aws_ssm_parameter.lambda_role_arn.value
+  stage      = local.stage
+  aws_region = var.aws_region
+  tags       = local.tags
+}

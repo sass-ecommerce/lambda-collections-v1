@@ -16,6 +16,8 @@ Migración a serverless del módulo `collections` de `backend-chapa-tu-venta` (N
 | `list-collection-products` | `GET /collections/{id}/products` | 200, `{ products, meta }`; query `page`, `limit` |
 | `add-collection-products` | `POST /collections/{id}/products` | 201, `{ added }`; body `{ productIds }` |
 | `remove-collection-products` | `DELETE /collections/{id}/products` | 200, `{ removed }`; body `{ productIds }` |
+| `list-store-collections` | `GET /store/collections` (pública) | 200, `{ items, nextToken }` con `productCount`; query `tenantId`, `limit` (1–100), `nextToken` |
+| `get-store-collection` | `GET /store/collections/{id}` (pública) | 200, la colección con `productIds` |
 | `stream-collections` | stream de la tabla | publica `collection.created`, `collection.updated`, `collection.deleted` |
 | `event-product-deleted` | `product.deleted` (EventBridge) | saca el producto de las colecciones del tenant |
 
@@ -23,7 +25,7 @@ La colección sale como en Nest: `{ id, tenantId, name, coverImageKey, coverImag
 
 Errores de negocio (los de Nest): 60 colección no encontrada (404), 62 productos que no son de la tienda (422, `errors` = ids), 63 colecciones no encontradas al borrar (404, `errors` = ids). Nuevos: 64 usuario sin tienda (403), 65 portada fuera de la carpeta de la colección (400).
 
-La tienda pública (customer-web) **no lee de aquí**: lee `ctv-tbl-collections-read-<env>` con `get-dynamodb-collections` de `lambda-users-products-v1`, en `ctv-api-collections-public-<env>`.
+**Tienda pública** (`*store*`, la usa customer-web): sin token, así que nunca debe exponer datos internos. Responde una lista cerrada de campos (`models/store-collection.ts`) y oculta las borradas. `productCount` y `productIds` incluyen los productos inactivos, que `/store/products/{id}` responde con 404. Lee `ctv-tbl-collections-read-<env>`, que llena `event-rule-collections` (`lambda-event-rule-v1`); el ítem guardado está en `test/data/store-collections.reader.test.ts`, igual que en el contrato de ese repo. La ruta y su permiso de invocación están en `ctv-infrastructure-api-01`, no aquí.
 
 ## Estructura
 
