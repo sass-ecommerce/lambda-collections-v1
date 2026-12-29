@@ -70,7 +70,7 @@ Tests: uno por función en `test/functions/<función>/` con los repositorios y l
 - **Una carpeta por Lambda** en `terraform/<función>/`, con el módulo compartido `sass-ecommerce/ctv-infraestructura-aws/modules/lambda` (en CI el workflow reescribe el `source` a la rama del ambiente). `terraform/main.tf` las instancia.
 - Nombres: `ctv-lambda-<función>-<env>-01`. Handler `index.handler`.
 - **Rol IAM compartido** `ctv-lambda-role-<env>`; sus permisos (tablas, stream, cola, bus) se definen en `ctv-infraestructura-aws/infra/main.tf`.
-- API REST `ctv-api-collections-<env>` con el authorizer en todas las rutas (SSM `/<env>/ctv/lambda/authorizer-arn`). Cada Lambda HTTP solo puede ser invocada desde su método y ruta.
+- Las rutas `/admin/collections` están en la API única, `ctv-infrastructure-api-01` (`terraform/openapi/admin/collections.yaml`): authorizer, contrato y permiso de invocación. Orden de despliegue: primero la Lambda, después su ruta.
 - `stream-collections`: event source mapping del stream (SSM `dynamodb/collections-write-stream-arn`), filtro `sk` con prefijo `COLLECTION#`, lotes de 10, `ReportBatchItemFailures`, bisect, 10 reintentos o 1 hora, y cola de fallidos `ctv-sqs-collections-stream-dlq-<env>` (SSM `sqs/collections-stream-dlq-arn`).
 - `event-product-deleted`: target de la regla `ctv-rule-collections-product-deleted-<env>` (la regla está en `ctv-infraestructura-aws`; su ARN en SSM `eventbridge/rule-collections-product-deleted-arn`).
 - State: `ctv-terraform-state-<env>`, key `lambdas/collections/<env>/terraform.tfstate`. `develop` → dev, `staging` → staging, `main` → prod.
