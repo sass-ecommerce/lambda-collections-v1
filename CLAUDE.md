@@ -54,7 +54,7 @@ src/
 - **Lecturas de otros módulos** (decisión de la fase 4), en solo lectura y con datos al día: los productos de `ctv-tbl-products-write-<env>` (dueño `lambda-products-v1`; validar los que se agregan, contar, fotos de portada) y las categorías de `ctv-tbl-categories-write-<env>` (dueño `lambda-categories-v1`; `category` de cada producto). Si cambia ese formato, se actualiza la copia en `data/`.
 - **Productos borrados**: la colección los ignora al responder (conteo, fotos, listado) aunque sigan en el ítem; además `event-product-deleted` los saca. Los inactivos sí cuentan, como en Nest.
 - **Portada**: la sube la app con `lambda-storage-v1` a `<tenantId>/collections/<collectionId>/`; `coverImageUrl` = CloudFront + key.
-- **Eventos**: `collection.created` / `collection.updated` traen la foto `{ collectionId, tenantId, name, coverImageKey, coverImageUrl, productIds (último agregado primero), createdAt, updatedAt }`; `collection.deleted` trae `{ collectionId, tenantId, deletedAt }`. Lo consume `event-rule-collections` (lambda-users-products-v1), que guarda la foto si es más nueva. No cambiar el contrato sin actualizar al consumidor.
+- **Eventos**: `collection.created` / `collection.updated` traen la foto `{ collectionId, tenantId, name, coverImageKey, coverImageUrl, productIds (último agregado primero), createdAt, updatedAt }`; `collection.deleted` trae `{ collectionId, tenantId, deletedAt }`. Lo consume `event-rule-collections` (lambda-event-rule-v1), que guarda la foto si es más nueva. No cambiar el contrato sin actualizar al consumidor.
 - **Auth**: `shared/authenticated-user.ts` lee `{ sub, userId, tenantId }` del authorizer; solo en local (`IS_OFFLINE`) valida el token con `local-token.verifier.ts`.
 
 ## Comandos
