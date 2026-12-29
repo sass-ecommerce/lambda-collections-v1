@@ -1,5 +1,6 @@
 process.env.REGION = 'us-east-1';
 process.env.DYNAMODB_TABLE_COLLECTIONS_WRITE = 'ctv-tbl-collections-write-test';
+process.env.DYNAMODB_TABLE_COLLECTIONS_READ = 'ctv-tbl-collections-read-test';
 process.env.DYNAMODB_TABLE_PRODUCTS_WRITE = 'ctv-tbl-products-write-test';
 process.env.DYNAMODB_TABLE_CATEGORIES_WRITE = 'ctv-tbl-categories-write-test';
 process.env.CLOUDFRONT_DOMAIN = 'cdn.example.net';

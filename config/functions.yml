@@ -55,3 +55,17 @@ removeCollectionProducts:
     - httpApi:
         path: /collections/{id}/products
         method: delete
+
+listStoreCollections:
+  handler: src/functions/list-store-collections/index.handler
+  events:
+    - httpApi:
+        path: /store/collections
+        method: get
+
+getStoreCollection:
+  handler: src/functions/get-store-collection/index.handler
+  events:
+    - httpApi:
+        path: /store/collections/{id}
+        method: get
